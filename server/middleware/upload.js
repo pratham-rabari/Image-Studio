@@ -1,0 +1,54 @@
+const multer = require('multer');
+const path = require('path');
+const crypto = require('crypto');
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.join(__dirname, '..', 'uploads'));
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}`;
+    const extension = path.extname(file.originalname).toLowerCase();
+    cb(null, `${file.fieldname}-${uniqueSuffix}${extension}`);
+  }
+});
+
+const fileFilter = (req, file, cb) => {
+  const allowedTypes = /jpeg|jpg|png|webp/;
+  const extension = path.extname(file.originalname).toLowerCase();
+  const mimetype = file.mimetype;
+
+  if (allowedTypes.test(extension) && allowedTypes.test(mimetype)) {
+    return cb(null, true);
+  }
+
+  cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'Only image files are allowed (jpg, jpeg, png, webp)'));
+};
+
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: {
+    fileSize: 10 * 1024 * 1024
+  }
+});
+
+const uploadImage = upload.single('image');
+
+const uploadErrorHandler = (err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    let message = err.message;
+
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = 'File size exceeds the 10 MB limit.';
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      message = 'Only image files are allowed (jpg, jpeg, png, webp).';
+    }
+
+    return res.status(400).json({ error: message });
+  }
+
+  next(err);
+};
+
+module.exports = { uploadImage, uploadErrorHandler };

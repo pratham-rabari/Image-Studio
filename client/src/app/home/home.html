@@ -1,0 +1,52 @@
+<section class="home-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">IS</div>
+      <div class="brand-text">
+        <span class="brand-name">{{ appName() }}</span>
+        <span class="brand-subtitle">Image workspace</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="center-stage">
+    <div class="upload-panel">
+      @if (previewUrl()) {
+        <img [src]="previewUrl()" alt="Uploaded preview" />
+        <button type="button" class="clear-btn" (click)="clearSelection()" aria-label="Remove image" [disabled]="isProcessing()">✕</button>
+
+        <div class="preview-overlay" *ngIf="isProcessing()">
+          <div class="spinner" aria-hidden="true"></div>
+          <span>Removing Background...</span>
+        </div>
+      } @else {
+        <label class="upload-zone" [class.disabled]="isProcessing()" for="imageInput">
+          <span class="upload-icon">⬆</span>
+          <span class="upload-text">Upload an image</span>
+          <span class="upload-hint">PNG, JPG, or GIF</span>
+          <input id="imageInput" type="file" accept="image/*" (change)="onFileSelected($event)" [disabled]="isProcessing()" />
+        </label>
+      }
+
+      <div class="panel-footer">
+        <p class="panel-title">Selected file</p>
+        <p class="panel-value">{{ selectedName() }}</p>
+      </div>
+    </div>
+
+    <button type="button" class="remove-bg-btn" (click)="removeBackground()" [disabled]="isProcessing() || !selectedFile()">
+      <span *ngIf="isProcessing()">⏳ Removing Background...</span>
+      <span *ngIf="!isProcessing()">Remove background</span>
+    </button>
+
+    <button type="button" class="download-btn" (click)="downloadProcessedImage()" [disabled]="!previewUrl() || isProcessing()">
+      Download processed image
+    </button>
+
+    <button type="button" class="reset-btn" (click)="clearSelection()" [disabled]="isProcessing()">
+      Reset
+    </button>
+
+    <p class="status-text" *ngIf="statusMessage()">{{ statusMessage() }}</p>
+  </div>
+</section>

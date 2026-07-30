@@ -1,0 +1,270 @@
+.home-shell {
+  min-height: 100vh;
+  padding: 2rem;
+  background: linear-gradient(135deg, #f5f7ff 0%, #eef4ff 100%);
+  color: #14213d;
+  display: flex;
+  flex-direction: column;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #5b6cff, #7f8fff);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 0 10px 24px rgba(91, 108, 255, 0.25);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.brand-subtitle {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.center-stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+
+.upload-panel {
+  width: min(360px, 86vw);
+  aspect-ratio: 1;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px rgba(20, 33, 61, 0.1);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9rem;
+  position: relative;
+}
+
+.preview-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  z-index: 2;
+  color: #14213d;
+  font-weight: 700;
+}
+
+.spinner {
+  width: 46px;
+  height: 46px;
+  border: 4px solid rgba(91, 108, 255, 0.25);
+  border-top-color: #5b6cff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.remove-bg-btn {
+  width: min(360px, 86vw);
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 16px;
+  border: 1px solid #5b6cff;
+  background: transparent;
+  color: #5b6cff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.remove-bg-btn:hover {
+  background: rgba(91, 108, 255, 0.08);
+}
+
+.remove-bg-btn:disabled,
+.download-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.download-btn {
+  width: min(360px, 86vw);
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 16px;
+  border: 1px solid #5b6cff;
+  background: #5b6cff;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  margin-top: 0.75rem;
+}
+
+.download-btn:hover {
+  background: #4358d6;
+}
+
+.reset-btn {
+  width: min(360px, 86vw);
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 16px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #14213d;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  margin-top: 0.75rem;
+}
+
+.reset-btn:hover {
+  background: #e2e8f0;
+}
+
+.reset-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.upload-zone.disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.upload-zone.disabled:hover {
+  transform: none;
+  border-color: #8da4ff;
+}
+
+.upload-zone {
+  width: 100%;
+  height: 100%;
+  border: 2px dashed #8da4ff;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  background: #f7f9ff;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+  text-align: center;
+  padding: 1rem;
+}
+
+.upload-zone:hover {
+  transform: translateY(-2px);
+  border-color: #5b6cff;
+}
+
+.upload-zone input {
+  display: none;
+}
+
+.upload-icon {
+  font-size: 2rem;
+  color: #5b6cff;
+}
+
+.upload-text {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #30426f;
+}
+
+.upload-hint {
+  color: #64748b;
+  font-size: 0.92rem;
+}
+
+.upload-panel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 20px;
+  background: #f8fafc;
+}
+
+.clear-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(20, 33, 61, 0.8);
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.panel-footer {
+  width: 100%;
+  text-align: center;
+  padding-top: 0.2rem;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #5b6cff;
+  font-weight: 700;
+}
+
+.panel-value {
+  margin: 0.25rem 0 0;
+  color: #64748b;
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+
+@media (max-width: 700px) {
+  .home-shell {
+    padding: 1.2rem;
+  }
+
+  .upload-panel {
+    width: min(92vw, 360px);
+  }
+}
