@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ImageService } from '../image.service';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-home',
@@ -70,12 +71,14 @@ export class HomeComponent {
       return trimmed;
     }
 
-    const base = 'http://localhost:3000';
-    if (trimmed.startsWith('/')) {
-      return `${base}${trimmed}`;
+    const backendOrigin = new URL(environment.apiUrl).origin;
+    const normalizedPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+
+    if (trimmed.startsWith('uploads/')) {
+      return `${backendOrigin}/${trimmed}`;
     }
 
-    return `${base}/uploads/${trimmed}`;
+    return `${backendOrigin}${normalizedPath}`;
   }
 
   private getFilenameFromUrl(url: string): string {

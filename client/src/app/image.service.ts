@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../environments/environment';
 
 export interface RemoveBackgroundResponse {
   message: string;
@@ -12,7 +13,7 @@ export interface RemoveBackgroundResponse {
   providedIn: 'root'
 })
 export class ImageService {
-  private readonly apiUrl = 'http://localhost:4000/api/remove-background';
+  private readonly removeBackgroundUrl = `${environment.apiUrl}/remove-background`;
 
   constructor(private http: HttpClient) {}
 
@@ -20,6 +21,6 @@ export class ImageService {
     const formData = new FormData();
     formData.append('image', image);
 
-    return this.http.post<RemoveBackgroundResponse>(this.apiUrl, formData);
+    return this.http.post<RemoveBackgroundResponse>(this.removeBackgroundUrl, formData);
   }
 }
