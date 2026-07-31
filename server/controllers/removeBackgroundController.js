@@ -65,7 +65,17 @@ exports.removeBackgroundController = async (req, res) => {
     await fsPromises.writeFile(outputPath, response.data);
     await removeFileSafely(sourcePath);
 
-    const url = `${req.protocol}://${req.get('host')}/uploads/${outputFilename}`;
+    const forwardedProto = req.headers['x-forwarded-proto'];
+    const protocol = Array.isArray(forwardedProto)
+      ? forwardedProto[0]
+      : forwardedProto;
+
+    const secureProtocol = protocol?.split(',')[0].trim() || (req.secure ? 'https' : 'http');
+    const host = req.get('host');
+    const renderOrigin = process.env.RENDER_EXTERNAL_URL?.replace(/\/$/, '');
+    const baseUrl = renderOrigin || `${secureProtocol}://${host}`;
+    const url = `${baseUrl}/uploads/${outputFilename}`;
+
     return res.status(200).json({
       message: 'Background removed successfully.',
       filename: outputFilename,
