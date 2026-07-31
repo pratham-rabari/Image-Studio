@@ -26,8 +26,18 @@ exports.removeBackgroundController = async (req, res) => {
   }
 
   const sourcePath = path.resolve(req.file.path);
+  const outputDir = path.resolve(__dirname, '..', 'uploads');
   const outputFilename = `removed-${path.basename(req.file.filename, path.extname(req.file.filename))}.png`;
-  const outputPath = path.join(__dirname, '..', 'uploads', outputFilename);
+  const outputPath = path.join(outputDir, outputFilename);
+
+  console.log('Uploaded file path:', sourcePath);
+  console.log('Uploaded file exists before read:', fs.existsSync(sourcePath));
+
+  if (!fs.existsSync(sourcePath)) {
+    return res.status(500).json({ error: 'Uploaded file was not written to disk before background removal.' });
+  }
+
+  await fsPromises.mkdir(outputDir, { recursive: true });
 
   const form = new FormData();
   form.append('image_file', fs.createReadStream(sourcePath));
