@@ -46,6 +46,27 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-});
+const startServer = (selectedPort, retryCount = 0) => {
+  const server = app.listen(selectedPort, () => {
+    console.log(`Server running on port ${selectedPort}`);
+  });
+
+  server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+      const fallbackPort = selectedPort + 1;
+
+      if (retryCount < 10) {
+        console.warn(`Port ${selectedPort} is already in use. Retrying on port ${fallbackPort}...`);
+        startServer(fallbackPort, retryCount + 1);
+        return;
+      }
+
+      console.error(`Unable to start the server because ports ${selectedPort} and above are unavailable.`);
+      process.exit(1);
+    }
+
+    throw error;
+  });
+};
+
+startServer(port);
