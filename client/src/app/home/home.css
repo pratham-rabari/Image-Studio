@@ -99,27 +99,121 @@
   }
 }
 
-.remove-bg-btn {
-  width: min(360px, 86vw);
+.top-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, 1240px);
+  overflow-x: auto;
+  margin: 0 auto 1rem auto;
+}
+
+.remove-bg-btn,
+.convert-btn,
+.compress-btn,
+.description-btn {
   min-height: 44px;
   padding: 0 1rem;
   border-radius: 16px;
-  border: 1px solid #5b6cff;
-  background: transparent;
-  color: #5b6cff;
   font-weight: 700;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.remove-bg-btn {
+  border: 1px solid #5b6cff;
+  background: #0216cc;
+  color: white;
 }
 
 .remove-bg-btn:hover {
-  background: rgba(91, 108, 255, 0.08);
+  background: #4f60e6;
+}
+
+.convert-btn {
+  border: 1px solid #ff7a1a;
+  background: #fb6900;
+  color: white;
+}
+
+.convert-btn:hover {
+  background: #e96a13;
+}
+
+.compress-btn {
+  border: 1px solid #0ea5e9;
+  background: #00aeff;
+  color: white;
+}
+
+.compress-btn:hover {
+  background: #028bc8;
+}
+
+.description-btn {
+  border: 1px solid #10b981;
+  background: #00d28c;
+  color: white;
+}
+
+.description-btn:hover {
+  background: #0d9f70;
 }
 
 .remove-bg-btn:disabled,
+.convert-btn:disabled,
+.compress-btn:disabled,
+.description-btn:disabled,
 .download-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.description-output {
+  width: min(100%, 1240px);
+  margin: 1rem auto 0;
+  padding: 1rem;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(20, 33, 61, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.description-label {
+  margin: 0;
+  color: #5b6cff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.description-text {
+  margin: 0;
+  color: #14213d;
+  line-height: 1.6;
+}
+
+.copy-btn {
+  align-self: flex-start;
+  min-height: 38px;
+  padding: 0 0.95rem;
+  border: 1px solid #10b981;
+  border-radius: 12px;
+  background: transparent;
+  color: #10b981;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  background: rgba(16, 185, 129, 0.08);
 }
 
 .download-btn {
@@ -221,6 +315,15 @@
   object-fit: cover;
   border-radius: 20px;
   background: #f8fafc;
+}
+
+.original-size,
+.compressed-size {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .clear-btn {

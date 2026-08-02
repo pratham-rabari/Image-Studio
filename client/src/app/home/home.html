@@ -10,14 +10,40 @@
   </header>
 
   <div class="center-stage">
+    <div class="top-actions">
+      <button type="button" class="remove-bg-btn" (click)="removeBackground()" [disabled]="isProcessing() || !selectedFile() || hasProcessedImage()">
+        <span *ngIf="isProcessing()">⏳ Removing Background...</span>
+        <span *ngIf="!isProcessing()">Remove bg</span>
+      </button>
+
+      <button type="button" class="convert-btn" (click)="convertToJpg()" [disabled]="isProcessing() || !selectedFile() || hasProcessedImage()">
+        <span *ngIf="isProcessing()">⏳ Converting to JPG...</span>
+        <span *ngIf="!isProcessing()">Convert to JPG</span>
+      </button>
+
+      <button type="button" class="compress-btn" (click)="compressImage()" [disabled]="isProcessing() || !selectedFile() || hasProcessedImage()">
+        Compress Image
+      </button>
+
+      <button type="button" class="description-btn" (click)="generateDescription()" [disabled]="isProcessing() || !selectedFile() || hasProcessedImage()">
+        Generate Description
+      </button>
+    </div>
+
     <div class="upload-panel">
       @if (previewUrl()) {
         <img [src]="previewUrl()" alt="Uploaded preview" />
+        @if (originalSizeLabel()) {
+          <p class="original-size">Original size: {{ originalSizeLabel() }}</p>
+        }
+        @if (compressedSizeLabel()) {
+          <p class="compressed-size">Compressed size: {{ compressedSizeLabel() }}</p>
+        }
         <button type="button" class="clear-btn" (click)="clearSelection()" aria-label="Remove image" [disabled]="isProcessing()">✕</button>
 
         <div class="preview-overlay" *ngIf="isProcessing()">
           <div class="spinner" aria-hidden="true"></div>
-          <span>Removing Background...</span>
+          <span>{{ processingLabel() ?? 'Processing...' }}</span>
         </div>
       } @else {
         <label class="upload-zone" [class.disabled]="isProcessing()" for="imageInput">
@@ -34,13 +60,18 @@
       </div>
     </div>
 
-    <button type="button" class="remove-bg-btn" (click)="removeBackground()" [disabled]="isProcessing() || !selectedFile()">
-      <span *ngIf="isProcessing()">⏳ Removing Background...</span>
-      <span *ngIf="!isProcessing()">Remove background</span>
-    </button>
+    @if (generatedDescription()) {
+      <div class="description-output">
+        <p class="description-label">Generated Description</p>
+        <p class="description-text">{{ generatedDescription() }}</p>
+        <button type="button" class="copy-btn" (click)="copyGeneratedDescription()">
+          {{ isDescriptionCopied() ? 'Copied' : 'Copy' }}
+        </button>
+      </div>
+    }
 
-    <button type="button" class="download-btn" (click)="downloadProcessedImage()" [disabled]="!previewUrl() || isProcessing()">
-      Download processed image
+    <button type="button" class="download-btn" (click)="downloadProcessedImage()" [disabled]="!hasProcessedImage() || isProcessing()">
+      Download
     </button>
 
     <button type="button" class="reset-btn" (click)="clearSelection()" [disabled]="isProcessing()">

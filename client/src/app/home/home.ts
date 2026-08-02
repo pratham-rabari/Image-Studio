@@ -21,6 +21,12 @@ export class HomeComponent {
   protected processedFilename = signal<string | null>(null);
   protected statusMessage = signal<string | null>(null);
   protected isProcessing = signal(false);
+  protected processingLabel = signal<string | null>(null);
+  protected generatedDescription = signal<string | null>(null);
+  protected isDescriptionCopied = signal(false);
+  protected compressedSizeLabel = signal<string | null>(null);
+  protected originalSizeLabel = signal<string | null>(null);
+  protected hasProcessedImage = signal(false);
   private originalPreviewUrl: string | null = null;
 
   protected onFileSelected(event: Event): void {
@@ -46,6 +52,9 @@ export class HomeComponent {
     this.selectedFile.set(file);
     this.selectedName.set(file.name);
     this.processedFilename.set(null);
+    this.compressedSizeLabel.set(null);
+    this.originalSizeLabel.set(this.formatFileSize(file.size));
+    this.hasProcessedImage.set(false);
 
     const reader = new FileReader();
     reader.onload = () => {
@@ -92,6 +101,22 @@ export class HomeComponent {
     }
   }
 
+  private formatFileSize(bytes?: number): string | null {
+    if (bytes === undefined || bytes < 0) {
+      return null;
+    }
+
+    if (bytes < 1024) {
+      return `${bytes} B`;
+    }
+
+    if (bytes < 1024 * 1024) {
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
   protected async downloadProcessedImage(): Promise<void> {
     const url = this.previewUrl();
     if (!url) {
@@ -101,7 +126,7 @@ export class HomeComponent {
     const filename = this.processedFilename() ?? this.getFilenameFromUrl(url);
 
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, { credentials: 'same-origin' });
       if (!response.ok) {
         throw new Error('Failed to download processed image.');
       }
@@ -111,10 +136,12 @@ export class HomeComponent {
       const anchor = document.createElement('a');
       anchor.href = objectUrl;
       anchor.download = filename;
+      anchor.rel = 'noopener';
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(objectUrl);
+      this.statusMessage.set('Download started.');
     } catch (error) {
       this.statusMessage.set('Unable to download the processed image. Please try again.');
     }
@@ -128,6 +155,7 @@ export class HomeComponent {
     }
 
     this.isProcessing.set(true);
+    this.processingLabel.set('Removing Background...');
     this.statusMessage.set(null);
 
     this.imageService.removeBackground(file).subscribe({
@@ -135,17 +163,144 @@ export class HomeComponent {
         const previewUrl = this.buildPreviewUrl(response.url, response.filename);
         this.previewUrl.set(previewUrl);
         this.processedFilename.set(response.filename ?? (previewUrl ? this.getFilenameFromUrl(previewUrl) : null));
-        this.statusMessage.set('Background removed successfully.');
+        this.selectedFile.set(null);
+        this.selectedName.set('Processed image ready for download');
+        this.compressedSizeLabel.set(null);
+        this.hasProcessedImage.set(true);
+        this.statusMessage.set('Background removed successfully. Download it or reset to upload a new image.');
         this.isProcessing.set(false);
+        this.processingLabel.set(null);
       },
       error: (err: any) => {
         const message = err?.error?.error || err?.message || 'Failed to remove background.';
         this.statusMessage.set(message);
         this.previewUrl.set(this.originalPreviewUrl);
         this.processedFilename.set(null);
+        this.hasProcessedImage.set(false);
         this.isProcessing.set(false);
+        this.processingLabel.set(null);
       }
     });
+  }
+
+  protected async convertToJpg(): Promise<void> {
+    const file = this.selectedFile();
+    if (!file) {
+      this.statusMessage.set('Please re-upload an image before converting it to JPG.');
+      return;
+    }
+
+    this.isProcessing.set(true);
+    this.processingLabel.set('Converting to JPG...');
+    this.statusMessage.set(null);
+
+    this.imageService.convertToJpg(file).subscribe({
+      next: (response: { url?: string; filename?: string }) => {
+        const previewUrl = this.buildPreviewUrl(response.url, response.filename);
+        this.previewUrl.set(previewUrl);
+        this.processedFilename.set(response.filename ?? (previewUrl ? this.getFilenameFromUrl(previewUrl) : null));
+        this.selectedFile.set(null);
+        this.selectedName.set('Processed image ready for download');
+        this.compressedSizeLabel.set(null);
+        this.hasProcessedImage.set(true);
+        this.statusMessage.set('Image converted to JPG successfully. Download it or reset to upload a new image.');
+        this.isProcessing.set(false);
+        this.processingLabel.set(null);
+      },
+      error: (err: any) => {
+        const message = err?.error?.error || err?.message || 'Failed to convert image to JPG.';
+        this.statusMessage.set(message);
+        this.previewUrl.set(this.originalPreviewUrl);
+        this.processedFilename.set(null);
+        this.hasProcessedImage.set(false);
+        this.isProcessing.set(false);
+        this.processingLabel.set(null);
+      }
+    });
+  }
+
+  protected compressImage(): void {
+    const file = this.selectedFile();
+    if (!file) {
+      this.statusMessage.set('Please select an image before compressing it.');
+      return;
+    }
+
+    this.isProcessing.set(true);
+    this.processingLabel.set('Compressing Image...');
+    this.statusMessage.set(null);
+
+    this.imageService.compressImage(file).subscribe({
+      next: (response) => {
+        const previewUrl = this.buildPreviewUrl(response.url, response.filename);
+        this.previewUrl.set(previewUrl);
+        this.processedFilename.set(response.filename ?? (previewUrl ? this.getFilenameFromUrl(previewUrl) : null));
+        this.compressedSizeLabel.set(this.formatFileSize(response.compressedSize));
+        this.selectedFile.set(null);
+        this.selectedName.set('Processed image ready for download');
+        this.hasProcessedImage.set(true);
+        this.statusMessage.set('Image compressed successfully. Download it or reset to upload a new image.');
+        this.isProcessing.set(false);
+        this.processingLabel.set(null);
+      },
+      error: (err: any) => {
+        const message = err?.error?.error || err?.message || 'Failed to compress image.';
+        this.statusMessage.set(message);
+        this.previewUrl.set(this.originalPreviewUrl);
+        this.processedFilename.set(null);
+        this.compressedSizeLabel.set(null);
+        this.hasProcessedImage.set(false);
+        this.isProcessing.set(false);
+        this.processingLabel.set(null);
+      }
+    });
+  }
+
+  protected generateDescription(): void {
+    const file = this.selectedFile();
+    if (!file) {
+      this.statusMessage.set('Please select an image before generating a description.');
+      return;
+    }
+
+    this.isProcessing.set(true);
+    this.processingLabel.set('Generating Description...');
+    this.statusMessage.set(null);
+    this.generatedDescription.set(null);
+    this.isDescriptionCopied.set(false);
+
+    this.imageService.generateImageDescription(file).subscribe({
+      next: (response: { description?: string }) => {
+        const description = response.description?.trim();
+        this.generatedDescription.set(description || null);
+        this.statusMessage.set(description ? 'Description generated successfully.' : 'No description was returned.');
+        this.isProcessing.set(false);
+        this.processingLabel.set(null);
+      },
+      error: (err: any) => {
+        const message = err?.error?.error || err?.message || 'Failed to generate image description.';
+        this.generatedDescription.set(null);
+        this.statusMessage.set(message);
+        this.isProcessing.set(false);
+        this.processingLabel.set(null);
+      }
+    });
+  }
+
+  protected async copyGeneratedDescription(): Promise<void> {
+    const description = this.generatedDescription();
+    if (!description) {
+      this.statusMessage.set('Generate a description first before copying it.');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(description);
+      this.isDescriptionCopied.set(true);
+      this.statusMessage.set('Description copied to clipboard.');
+    } catch {
+      this.statusMessage.set('Unable to copy the description. Please try again.');
+    }
   }
 
   protected clearSelection(): void {
@@ -155,6 +310,12 @@ export class HomeComponent {
     this.processedFilename.set(null);
     this.statusMessage.set(null);
     this.isProcessing.set(false);
+    this.processingLabel.set(null);
+    this.generatedDescription.set(null);
+    this.isDescriptionCopied.set(false);
+    this.compressedSizeLabel.set(null);
+    this.originalSizeLabel.set(null);
+    this.hasProcessedImage.set(false);
     this.originalPreviewUrl = null;
 
     const input = document.getElementById('imageInput') as HTMLInputElement | null;
